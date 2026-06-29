@@ -1,0 +1,1250 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#F7F3EC">
+<title>My Day — Daily Dashboard</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%8C%99%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#F7F3EC; --surface:#FFFFFF; --surface-2:#FBF8F2;
+    --ink:#232735; --ink-soft:#6B6F7E; --line:#E3DACB;
+    --teal:#2F8F86; --teal-soft:#DCEDEA;
+    --amber:#E08E45; --amber-soft:#F7E6D2;
+    --indigo:#2B2E55;
+    --alert:#B5524A; --alert-soft:#F3DEDB;
+    --success:#5C8A52;
+    --radius:14px; --radius-sm:9px;
+    --shadow:0 1px 2px rgba(35,39,53,.06), 0 6px 18px rgba(35,39,53,.07);
+    --font-display:'Fraunces', Georgia, serif;
+    --font-body:'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    --font-mono:'IBM Plex Mono', "SFMono-Regular", Menlo, monospace;
+  }
+  [data-theme="dark"]{
+    --bg:#14172A; --surface:#1D2138; --surface-2:#20243D;
+    --ink:#ECEAE3; --ink-soft:#A6AABF; --line:#2E3350;
+    --teal:#4FB3A9; --teal-soft:#1E3A38;
+    --amber:#F0A862; --amber-soft:#3A2E20;
+    --indigo:#5256A6;
+    --alert:#E5847A; --alert-soft:#3A2422;
+    --success:#86C17B;
+    --shadow:0 1px 2px rgba(0,0,0,.35), 0 8px 22px rgba(0,0,0,.4);
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:var(--bg); color:var(--ink); font-family:var(--font-body);
+    -webkit-font-smoothing:antialiased; line-height:1.45;
+    transition:background .25s ease, color .25s ease;
+    padding-bottom:40px;
+  }
+  #app{max-width:720px; margin:0 auto; padding:18px 16px 0;}
+
+  /* ---------- banner ---------- */
+  .banner{
+    background:var(--amber-soft); border:1px solid var(--amber); color:var(--ink);
+    border-radius:var(--radius-sm); padding:10px 14px; font-size:.85rem;
+    margin-bottom:14px; display:flex; justify-content:space-between; align-items:flex-start; gap:10px;
+  }
+  .banner button{background:none; border:none; color:var(--ink-soft); font-size:1rem; cursor:pointer; line-height:1;}
+
+  /* ---------- topbar ---------- */
+  .topbar{display:flex; justify-content:space-between; align-items:flex-start; gap:10px; margin-bottom:14px;}
+  .brand .bismillah{font-size:.72rem; color:var(--ink-soft); letter-spacing:.02em; margin:0 0 2px;}
+  .brand h1{font-family:var(--font-display); font-weight:700; font-size:1.65rem; margin:0; letter-spacing:-.01em;}
+  .brand .tagline{font-size:.8rem; color:var(--ink-soft); margin:2px 0 0;}
+  .top-actions{display:flex; gap:8px; align-items:center;}
+  .icon-btn{
+    width:38px; height:38px; border-radius:50%; border:1px solid var(--line);
+    background:var(--surface); color:var(--ink); font-size:1rem; cursor:pointer;
+    display:flex; align-items:center; justify-content:center; flex-shrink:0;
+  }
+  .icon-btn:hover{border-color:var(--teal);}
+  .date-block{text-align:right; margin-top:4px;}
+  .date-block .greg{font-size:.78rem; color:var(--ink-soft);}
+  .date-block .hijri{font-family:var(--font-mono); font-size:.72rem; color:var(--ink-soft);}
+
+  /* ---------- card ---------- */
+  .card{
+    background:var(--surface); border:1px solid var(--line); border-radius:var(--radius);
+    box-shadow:var(--shadow); padding:16px; margin-bottom:14px;
+  }
+  .card h2{font-family:var(--font-display); font-size:1.08rem; font-weight:600; margin:0 0 10px;}
+  .card-head{display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;}
+  .card-head h2{margin:0;}
+  .fraction{font-family:var(--font-mono); font-size:.95rem; color:var(--teal); font-weight:500;}
+  .sub-note{font-size:.78rem; color:var(--ink-soft); margin:0 0 10px;}
+
+  /* ---------- day arc (hero) ---------- */
+  .arc-track{
+    position:relative; height:6px; border-radius:6px; margin:6px 8px 22px;
+    background:linear-gradient(90deg, var(--indigo), var(--teal) 35%, var(--amber) 70%, var(--indigo));
+    opacity:.55;
+  }
+  .arc-nodes{display:flex; justify-content:space-between; margin-top:-31px;}
+  .arc-node{display:flex; flex-direction:column; align-items:center; gap:4px; background:none; border:none; cursor:pointer; flex:1;}
+  .arc-dot{
+    width:42px; height:42px; border-radius:50%; background:var(--surface); border:2px solid var(--line);
+    display:flex; align-items:center; justify-content:center; font-size:.95rem; color:var(--ink-soft);
+    transition:all .2s ease;
+  }
+  .arc-node.done .arc-dot{background:var(--teal); border-color:var(--teal); color:#fff;}
+  .arc-label{font-size:.68rem; color:var(--ink-soft); font-weight:500;}
+  .arc-node.done .arc-label{color:var(--teal); font-weight:600;}
+  .arc-time{font-family:var(--font-mono); font-size:.62rem; color:var(--ink-soft); min-height:11px;}
+  .arc-refresh{font-size:.72rem; color:var(--ink-soft); background:none; border:none; cursor:pointer; text-decoration:underline; padding:0;}
+
+  /* ---------- tabs ---------- */
+  .tabs{
+    position:sticky; top:0; z-index:5; background:var(--bg);
+    display:flex; gap:4px; overflow-x:auto; padding:4px 0 10px; margin-bottom:4px;
+    border-bottom:1px solid var(--line);
+  }
+  .tab-btn{
+    flex:0 0 auto; background:none; border:none; padding:8px 12px; border-radius:var(--radius-sm);
+    color:var(--ink-soft); font-size:.83rem; font-weight:600; cursor:pointer; white-space:nowrap;
+  }
+  .tab-btn.active{color:var(--teal); background:var(--teal-soft);}
+
+  .panel{display:none;}
+  .panel.active{display:block;}
+
+  /* ---------- forms ---------- */
+  .field{display:flex; flex-direction:column; gap:4px; margin-bottom:10px;}
+  .field label{font-size:.7rem; text-transform:uppercase; letter-spacing:.04em; color:var(--ink-soft);}
+  .row-2{display:grid; grid-template-columns:1fr 1fr; gap:10px;}
+  input, select{
+    padding:10px 12px; border:1px solid var(--line); border-radius:var(--radius-sm);
+    background:var(--surface-2); color:var(--ink); font-family:var(--font-body); font-size:.92rem; width:100%;
+  }
+  input:focus, select:focus{outline:2px solid var(--teal); outline-offset:1px;}
+  .btn{
+    border:none; border-radius:var(--radius-sm); padding:10px 16px; font-size:.88rem; font-weight:600;
+    cursor:pointer; font-family:var(--font-body);
+  }
+  .btn.primary{background:var(--teal); color:#fff;}
+  .btn.primary:hover{filter:brightness(1.06);}
+  .btn.ghost{background:none; border:1px solid var(--line); color:var(--ink);}
+  .btn.danger{background:none; border:1px solid var(--alert); color:var(--alert);}
+  .btn.block{width:100%;}
+  .inline-form{display:flex; gap:8px;}
+  .inline-form input{flex:1;}
+
+  /* ---------- list rows ---------- */
+  .list-row{display:flex; justify-content:space-between; align-items:center; gap:10px; padding:10px 0; border-bottom:1px solid var(--line);}
+  .list-row:last-child{border-bottom:none;}
+  .row-main{min-width:0;}
+  .row-title{font-size:.92rem; font-weight:500;}
+  .row-meta{font-size:.74rem; color:var(--ink-soft); margin-top:1px;}
+  .row-right{display:flex; align-items:center; gap:10px; flex-shrink:0;}
+  .amount{font-family:var(--font-mono); font-weight:500;}
+  .x-btn{background:none; border:none; color:var(--ink-soft); font-size:1rem; cursor:pointer; padding:2px 4px; line-height:1;}
+  .x-btn:hover{color:var(--alert);}
+  .done-text{text-decoration:line-through; color:var(--ink-soft);}
+  .empty-state{font-size:.85rem; color:var(--ink-soft); text-align:center; padding:18px 4px;}
+  .checkbox{width:20px; height:20px; flex-shrink:0; accent-color:var(--teal); cursor:pointer;}
+
+  /* ---------- bars ---------- */
+  .bar{height:8px; background:var(--line); border-radius:4px; overflow:hidden; margin-top:6px;}
+  .bar-fill{height:100%; background:var(--teal); border-radius:4px; transition:width .4s ease;}
+  .bar-fill.warn{background:var(--amber);}
+  .bar-fill.over{background:var(--alert);}
+
+  /* ---------- overview ring + stats ---------- */
+  .ring-wrap{display:flex; flex-direction:column; align-items:center; gap:6px; margin-bottom:6px;}
+  .ring{position:relative; width:128px; height:128px; border-radius:50%;}
+  .ring-inner{
+    position:absolute; inset:11px; background:var(--surface); border-radius:50%;
+    display:flex; flex-direction:column; align-items:center; justify-content:center;
+  }
+  .ring-pct{font-family:var(--font-display); font-size:1.7rem; font-weight:700;}
+  .ring-cap{font-size:.65rem; color:var(--ink-soft); text-transform:uppercase; letter-spacing:.04em;}
+  .mood-line{text-align:center; font-size:.85rem; color:var(--ink-soft); margin-bottom:4px;}
+  .stat-grid{display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:8px;}
+  .stat-box{background:var(--surface-2); border:1px solid var(--line); border-radius:var(--radius-sm); padding:10px 12px;}
+  .stat-box .label{font-size:.7rem; color:var(--ink-soft); text-transform:uppercase; letter-spacing:.03em;}
+  .stat-box .value{font-family:var(--font-mono); font-size:1.05rem; margin-top:2px;}
+
+  /* ---------- heatmap ---------- */
+  .heatmap{display:flex; gap:4px; margin-top:8px; flex-wrap:wrap;}
+  .heat-cell{width:18px; height:18px; border-radius:4px; background:var(--teal);}
+  .streak-row{display:flex; gap:18px; margin-top:10px; flex-wrap:wrap;}
+  .streak-box .num{font-family:var(--font-display); font-size:1.3rem; font-weight:700;}
+  .streak-box .lbl{font-size:.72rem; color:var(--ink-soft);}
+
+  /* ---------- book row ---------- */
+  .book-row{border-bottom:1px solid var(--line); padding:12px 0;}
+  .book-row:last-child{border-bottom:none;}
+  .book-top{display:flex; justify-content:space-between; gap:8px;}
+  .book-title{font-weight:600; font-size:.93rem;}
+  .book-author{font-size:.76rem; color:var(--ink-soft); font-style:italic;}
+  .book-controls{display:flex; align-items:center; gap:8px; margin-top:8px; flex-wrap:wrap;}
+  .book-controls input[type="number"]{width:80px;}
+  .book-pct{font-family:var(--font-mono); font-size:.78rem; color:var(--ink-soft);}
+  .finished-tag{font-size:.7rem; background:var(--teal-soft); color:var(--teal); padding:2px 8px; border-radius:20px; font-weight:600;}
+
+  /* ---------- footer ---------- */
+  footer{text-align:center; margin-top:18px;}
+  footer p{font-size:.74rem; color:var(--ink-soft);}
+
+  /* ---------- modal ---------- */
+  .modal-overlay{
+    display:none; position:fixed; inset:0; background:rgba(20,20,30,.45);
+    align-items:center; justify-content:center; z-index:50; padding:16px;
+  }
+  .modal-overlay.open{display:flex;}
+  .modal-box{
+    background:var(--surface); border-radius:var(--radius); padding:20px; width:100%; max-width:400px;
+    max-height:85vh; overflow-y:auto; box-shadow:var(--shadow);
+  }
+  .modal-box h2{font-family:var(--font-display); margin:0 0 4px;}
+  .modal-section-title{font-size:.72rem; text-transform:uppercase; letter-spacing:.05em; color:var(--ink-soft); margin:16px 0 8px;}
+  .toggle-row{display:flex; align-items:center; justify-content:space-between; gap:10px; margin-bottom:10px;}
+  .toggle-row label{font-size:.85rem; color:var(--ink);}
+  .modal-actions{display:flex; gap:8px; margin-top:14px;}
+  .file-label{display:inline-block;}
+
+  .toast{
+    position:fixed; bottom:18px; left:50%; transform:translateX(-50%);
+    background:var(--ink); color:var(--bg); padding:9px 16px; border-radius:20px;
+    font-size:.82rem; opacity:0; pointer-events:none; transition:opacity .25s ease; z-index:60;
+  }
+  .toast.show{opacity:1;}
+
+  @media (prefers-reduced-motion: reduce){
+    *{transition:none !important;}
+  }
+  @media (max-width:420px){
+    .brand h1{font-size:1.4rem;}
+    .arc-dot{width:36px; height:36px; font-size:.8rem;}
+    .ring{width:108px; height:108px;}
+    .ring-pct{font-size:1.4rem;}
+    .stat-grid{grid-template-columns:1fr;}
+  }
+</style>
+</head>
+<body>
+<div id="app">
+
+  <div class="banner" id="storageBanner" hidden>
+    <span>Local storage isn't available right now, so changes won't be saved between visits. This works normally once you open this file directly in a browser tab or host it yourself (e.g. on GitHub Pages).</span>
+    <button id="dismissBanner" aria-label="Dismiss">×</button>
+  </div>
+
+  <div class="topbar">
+    <div class="brand">
+      <p class="bismillah">بِسْمِ اللَّهِ الرَّحْمٰنِ الرَّحِيمِ</p>
+      <h1>My Day</h1>
+      <p class="tagline">Mahathir's daily dashboard</p>
+    </div>
+    <div>
+      <div class="top-actions">
+        <button class="icon-btn" id="themeToggleBtn" title="Toggle dark mode">🌓</button>
+        <button class="icon-btn" id="settingsBtn" title="Settings">⚙️</button>
+      </div>
+      <div class="date-block">
+        <div class="greg" id="dateGreg"></div>
+        <div class="hijri" id="dateHijri"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-head">
+      <h2>Today's prayers</h2>
+      <span class="fraction" id="arcFraction">0/5</span>
+    </div>
+    <div class="arc-track"></div>
+    <div class="arc-nodes" id="arcNodes"></div>
+    <button class="arc-refresh" id="refreshTimesBtn">Refresh prayer times</button>
+  </div>
+
+  <nav class="tabs" id="tabsNav">
+    <button class="tab-btn" data-tab="overview">Overview</button>
+    <button class="tab-btn" data-tab="expenses">Expenses</button>
+    <button class="tab-btn" data-tab="salat">Salat</button>
+    <button class="tab-btn" data-tab="tasks">Tasks</button>
+    <button class="tab-btn" data-tab="reading">Reading</button>
+  </nav>
+
+  <main id="panels">
+
+    <!-- OVERVIEW -->
+    <section class="panel" data-panel="overview">
+      <div class="card">
+        <div class="ring-wrap">
+          <div class="ring" id="overviewRing">
+            <div class="ring-inner">
+              <span class="ring-pct" id="overviewPct">0%</span>
+              <span class="ring-cap">today</span>
+            </div>
+          </div>
+        </div>
+        <p class="mood-line" id="moodLine"></p>
+        <div class="stat-grid">
+          <div class="stat-box">
+            <div class="label">Salat</div>
+            <div class="value" id="statSalat">0/5</div>
+          </div>
+          <div class="stat-box">
+            <div class="label">Tasks</div>
+            <div class="value" id="statTasks">—</div>
+          </div>
+          <div class="stat-box">
+            <div class="label">Reading</div>
+            <div class="value" id="statReading">—</div>
+          </div>
+          <div class="stat-box">
+            <div class="label">Spent today</div>
+            <div class="value" id="statSpent">—</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- EXPENSES -->
+    <section class="panel" data-panel="expenses">
+      <div class="card">
+        <h2>This month</h2>
+        <div class="row-2">
+          <div>
+            <div class="row-meta">Spent</div>
+            <div class="amount" id="expMonthSpent" style="font-size:1.1rem;">—</div>
+          </div>
+          <div>
+            <div class="row-meta">Today</div>
+            <div class="amount" id="expTodaySpent" style="font-size:1.1rem;">—</div>
+          </div>
+        </div>
+        <div id="budgetWrap" hidden>
+          <div class="bar"><div class="bar-fill" id="budgetBarFill"></div></div>
+          <div class="row-meta" id="budgetText" style="margin-top:4px;"></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Add an expense</h2>
+        <form id="expenseForm">
+          <div class="row-2">
+            <div class="field">
+              <label for="expAmount">Amount</label>
+              <input type="number" id="expAmount" min="0.01" step="0.01" placeholder="0.00" required>
+            </div>
+            <div class="field">
+              <label for="expCategory">Category</label>
+              <select id="expCategory">
+                <option>Food</option>
+                <option>Transport</option>
+                <option>Bills</option>
+                <option>Education</option>
+                <option>Health</option>
+                <option>Shopping</option>
+                <option>Other</option>
+              </select>
+            </div>
+          </div>
+          <div class="row-2">
+            <div class="field">
+              <label for="expNote">Note (optional)</label>
+              <input type="text" id="expNote" placeholder="What was this for?">
+            </div>
+            <div class="field">
+              <label for="expDate">Date</label>
+              <input type="date" id="expDate" required>
+            </div>
+          </div>
+          <button class="btn primary block" type="submit">Add expense</button>
+        </form>
+      </div>
+
+      <div class="card">
+        <h2>All expenses</h2>
+        <div id="expenseList"></div>
+      </div>
+    </section>
+
+    <!-- SALAT -->
+    <section class="panel" data-panel="salat">
+      <div class="card">
+        <h2>This month</h2>
+        <p class="row-meta" id="salatMonthText"></p>
+      </div>
+      <div class="card">
+        <h2>Streaks</h2>
+        <div class="streak-row">
+          <div class="streak-box">
+            <div class="num" id="streakCurrent">0</div>
+            <div class="lbl">current streak (days)</div>
+          </div>
+          <div class="streak-box">
+            <div class="num" id="streakBest">0</div>
+            <div class="lbl">best streak (days)</div>
+          </div>
+        </div>
+      </div>
+      <div class="card">
+        <h2>Last 14 days</h2>
+        <div class="heatmap" id="heatmap"></div>
+        <p class="sub-note" style="margin-top:8px;">Darker means more of the five prayers were checked off that day. Use the arc at the top of the page to mark today's prayers.</p>
+      </div>
+    </section>
+
+    <!-- TASKS -->
+    <section class="panel" data-panel="tasks">
+      <div class="card">
+        <h2>To-do list</h2>
+        <p class="row-meta" id="todoProgressText"></p>
+        <div class="bar"><div class="bar-fill" id="todoBarFill"></div></div>
+        <form id="todoForm" class="inline-form" style="margin-top:14px;">
+          <input type="text" id="todoInput" placeholder="Add a task…" required>
+          <button class="btn primary" type="submit">Add</button>
+        </form>
+      </div>
+      <div class="card">
+        <div id="todoList"></div>
+        <button class="btn ghost block" id="clearCompletedBtn" style="margin-top:10px;" hidden>Clear completed</button>
+      </div>
+    </section>
+
+    <!-- READING -->
+    <section class="panel" data-panel="reading">
+      <div class="card">
+        <h2>Today's reading</h2>
+        <p class="row-meta" id="readingGoalText"></p>
+        <div class="bar"><div class="bar-fill" id="readingBarFill"></div></div>
+        <form id="sessionForm" style="margin-top:14px;">
+          <div class="row-2">
+            <div class="field">
+              <label for="sessionMinutes">Minutes read</label>
+              <input type="number" id="sessionMinutes" min="1" step="1" placeholder="20" required>
+            </div>
+            <div class="field">
+              <label for="sessionPages">Pages read (optional)</label>
+              <input type="number" id="sessionPages" min="0" step="1" placeholder="0">
+            </div>
+          </div>
+          <div class="field">
+            <label for="sessionBook">Book (optional)</label>
+            <select id="sessionBook">
+              <option value="">— General reading —</option>
+            </select>
+          </div>
+          <button class="btn primary block" type="submit">Log this session</button>
+        </form>
+      </div>
+
+      <div class="card">
+        <h2>Add a book</h2>
+        <form id="bookForm">
+          <div class="field">
+            <label for="bookTitle">Title</label>
+            <input type="text" id="bookTitle" placeholder="Book title" required>
+          </div>
+          <div class="row-2">
+            <div class="field">
+              <label for="bookAuthor">Author (optional)</label>
+              <input type="text" id="bookAuthor" placeholder="Author">
+            </div>
+            <div class="field">
+              <label for="bookPages">Total pages (optional)</label>
+              <input type="number" id="bookPages" min="1" step="1" placeholder="e.g. 300">
+            </div>
+          </div>
+          <button class="btn primary block" type="submit">Add book</button>
+        </form>
+      </div>
+
+      <div class="card">
+        <h2>Your books</h2>
+        <div id="bookList"></div>
+      </div>
+    </section>
+
+  </main>
+
+  <footer>
+    <p>Your data stays on this device, inside this browser.</p>
+  </footer>
+</div>
+
+<!-- SETTINGS MODAL -->
+<div class="modal-overlay" id="settingsModal">
+  <div class="modal-box">
+    <h2>Settings</h2>
+    <p class="sub-note">These control how the dashboard calculates and displays things.</p>
+
+    <p class="modal-section-title">Preferences</p>
+    <div class="field">
+      <label for="prefCurrency">Currency symbol</label>
+      <input type="text" id="prefCurrency" maxlength="4">
+    </div>
+    <div class="field">
+      <label for="prefBudget">Monthly budget (0 = none)</label>
+      <input type="number" id="prefBudget" min="0" step="1">
+    </div>
+    <div class="field">
+      <label for="prefGoal">Daily reading goal (minutes)</label>
+      <input type="number" id="prefGoal" min="0" step="1">
+    </div>
+    <div class="field">
+      <label for="prefMethod">Prayer time calculation method</label>
+      <select id="prefMethod">
+        <option value="1">University of Islamic Sciences, Karachi</option>
+        <option value="2">Islamic Society of North America (ISNA)</option>
+        <option value="3">Muslim World League</option>
+        <option value="4">Umm Al-Qura, Makkah</option>
+        <option value="5">Egyptian General Authority of Survey</option>
+        <option value="8">Gulf Region</option>
+        <option value="9">Kuwait</option>
+      </select>
+    </div>
+    <div class="toggle-row">
+      <label for="prefLocation">Show today's prayer times (uses your location)</label>
+      <input type="checkbox" id="prefLocation" class="checkbox">
+    </div>
+    <button class="btn primary block" id="saveSettingsBtn">Save settings</button>
+
+    <p class="modal-section-title">Backup</p>
+    <div class="modal-actions">
+      <button class="btn ghost block" id="exportBtn">Export backup</button>
+      <label class="btn ghost block file-label" for="importFile" style="text-align:center; cursor:pointer;">Import backup</label>
+      <input type="file" id="importFile" accept="application/json,.json" hidden>
+    </div>
+
+    <p class="modal-section-title">Danger zone</p>
+    <button class="btn danger block" id="resetBtn">Reset all data</button>
+
+    <button class="btn ghost block" id="closeSettingsBtn" style="margin-top:16px;">Close</button>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+(function(){
+  "use strict";
+
+  var STORAGE_KEY = "myday_dashboard_v1";
+  var storageAvailable = true;
+  var PRAYER_KEYS = ["fajr","dhuhr","asr","maghrib","isha"];
+  var PRAYER_LABELS = {fajr:"Fajr", dhuhr:"Dhuhr", asr:"Asr", maghrib:"Maghrib", isha:"Isha"};
+  var CATEGORY_LIST = ["Food","Transport","Bills","Education","Health","Shopping","Other"];
+  var HIJRI_MONTHS = ["Muharram","Safar","Rabi' al-Awwal","Rabi' al-Thani","Jumada al-Awwal","Jumada al-Thani","Rajab","Sha'ban","Ramadan","Shawwal","Dhu al-Qi'dah","Dhu al-Hijjah"];
+
+  var state = null;
+
+  /* ---------------- helpers ---------------- */
+  function $(sel, parent){ return (parent||document).querySelector(sel); }
+  function $all(sel, parent){ return Array.prototype.slice.call((parent||document).querySelectorAll(sel)); }
+  function uid(){ return Date.now().toString(36) + Math.random().toString(36).slice(2,7); }
+  function pad2(n){ return n < 10 ? "0"+n : ""+n; }
+  function formatYMD(d){ return d.getFullYear()+"-"+pad2(d.getMonth()+1)+"-"+pad2(d.getDate()); }
+  function todayStr(){ return formatYMD(new Date()); }
+  function clamp(n, lo, hi){ return Math.max(lo, Math.min(hi, n)); }
+
+  function showToast(msg){
+    var t = $("#toast");
+    t.textContent = msg;
+    t.classList.add("show");
+    clearTimeout(showToast._timer);
+    showToast._timer = setTimeout(function(){ t.classList.remove("show"); }, 2200);
+  }
+
+  /* ---------------- state ---------------- */
+  function defaultState(){
+    var prefersDark = false;
+    try { prefersDark = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches; } catch(e){}
+    return {
+      theme: prefersDark ? "dark" : "light",
+      settings: { currency: "৳", budgetMonthly: 0, prayerMethod: "1", useLocation: false, readingGoalMinutes: 20 },
+      expenses: [],
+      salat: {},
+      todos: [],
+      reading: { books: [], sessions: [] },
+      prayerCache: null,
+      ui: { activeTab: "overview" }
+    };
+  }
+
+  function mergeDefaults(saved){
+    var d = defaultState();
+    if (!saved || typeof saved !== "object") return d;
+    var readingSaved = (saved.reading && typeof saved.reading === "object") ? saved.reading : {};
+    return {
+      theme: saved.theme === "dark" || saved.theme === "light" ? saved.theme : d.theme,
+      settings: Object.assign({}, d.settings, (saved.settings && typeof saved.settings === "object") ? saved.settings : {}),
+      expenses: Array.isArray(saved.expenses) ? saved.expenses : d.expenses,
+      salat: (saved.salat && typeof saved.salat === "object") ? saved.salat : d.salat,
+      todos: Array.isArray(saved.todos) ? saved.todos : d.todos,
+      reading: {
+        books: Array.isArray(readingSaved.books) ? readingSaved.books : d.reading.books,
+        sessions: Array.isArray(readingSaved.sessions) ? readingSaved.sessions : d.reading.sessions
+      },
+      prayerCache: saved.prayerCache || null,
+      ui: Object.assign({}, d.ui, (saved.ui && typeof saved.ui === "object") ? saved.ui : {})
+    };
+  }
+
+  function loadState(){
+    try {
+      var raw = window.localStorage.getItem(STORAGE_KEY);
+      return raw ? mergeDefaults(JSON.parse(raw)) : defaultState();
+    } catch(e){
+      storageAvailable = false;
+      return defaultState();
+    }
+  }
+
+  function saveState(){
+    if (!storageAvailable) return;
+    try {
+      window.localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    } catch(e){
+      storageAvailable = false;
+      revealStorageBanner();
+    }
+  }
+
+  function revealStorageBanner(){
+    var b = $("#storageBanner");
+    if (b) b.hidden = false;
+  }
+
+  /* ---------------- hijri date (approximate, tabular algorithm) ---------------- */
+  function gregorianToHijri(date){
+    var gy = date.getFullYear(), gm = date.getMonth() + 1, gd = date.getDate();
+    var jd;
+    if (gy > 1582 || (gy === 1582 && gm > 10) || (gy === 1582 && gm === 10 && gd > 14)) {
+      jd = Math.floor((1461 * (gy + 4800 + Math.floor((gm - 14) / 12))) / 4) +
+           Math.floor((367 * (gm - 2 - 12 * Math.floor((gm - 14) / 12))) / 12) -
+           Math.floor((3 * Math.floor((gy + 4900 + Math.floor((gm - 14) / 12)) / 100)) / 4) +
+           gd - 32075;
+    } else {
+      jd = 367 * gy - Math.floor((7 * (gy + 5001 + Math.floor((gm - 9) / 7))) / 4) +
+           Math.floor((275 * gm) / 9) + gd + 1729777;
+    }
+    var l = jd - 1948440 + 10632;
+    var n = Math.floor((l - 1) / 10631);
+    var ll = l - 10631 * n + 354;
+    var j = Math.floor((10985 - ll) / 5316) * Math.floor((50 * ll) / 17719) +
+            Math.floor(ll / 5670) * Math.floor((43 * ll) / 15238);
+    ll = ll - Math.floor((30 - j) / 15) * Math.floor((17719 * j) / 50) -
+         Math.floor(j / 16) * Math.floor((15238 * j) / 43) + 29;
+    var hMonth = Math.floor((24 * ll) / 709);
+    var hDay = ll - Math.floor((709 * hMonth) / 24);
+    var hYear = 30 * n + j - 30;
+    return { year: hYear, month: hMonth, day: hDay };
+  }
+
+  /* ---------------- stats ---------------- */
+  function getTodaySalat(){
+    var key = todayStr();
+    if (!state.salat[key]) {
+      state.salat[key] = { fajr:false, dhuhr:false, asr:false, maghrib:false, isha:false };
+    }
+    return state.salat[key];
+  }
+
+  function isFullDay(rec){
+    return !!(rec && rec.fajr && rec.dhuhr && rec.asr && rec.maghrib && rec.isha);
+  }
+
+  function computeStreak(){
+    var streak = 0;
+    var d = new Date();
+    while (true) {
+      var key = formatYMD(d);
+      if (isFullDay(state.salat[key])) {
+        streak++;
+        d.setDate(d.getDate() - 1);
+      } else break;
+    }
+    return streak;
+  }
+
+  function computeBestStreak(){
+    var fullDays = Object.keys(state.salat).filter(function(k){ return isFullDay(state.salat[k]); }).sort();
+    var best = 0, cur = 0, prev = null;
+    fullDays.forEach(function(k){
+      if (prev) {
+        var diff = Math.round((new Date(k) - new Date(prev)) / 86400000);
+        cur = diff === 1 ? cur + 1 : 1;
+      } else {
+        cur = 1;
+      }
+      best = Math.max(best, cur);
+      prev = k;
+    });
+    return best;
+  }
+
+  function computeStats(){
+    var todayKey = todayStr();
+    var s = getTodaySalat();
+    var salatCount = PRAYER_KEYS.filter(function(k){ return s[k]; }).length;
+    var salatPct = (salatCount / 5) * 100;
+
+    var todoTotal = state.todos.length;
+    var todoDone = state.todos.filter(function(t){ return t.done; }).length;
+    var todoPct = todoTotal > 0 ? (todoDone / todoTotal) * 100 : null;
+
+    var minutesToday = state.reading.sessions
+      .filter(function(se){ return se.date === todayKey; })
+      .reduce(function(a, se){ return a + (se.minutes || 0); }, 0);
+    var goal = state.settings.readingGoalMinutes || 0;
+    var hasReadingContext = goal > 0 || state.reading.books.length > 0 || state.reading.sessions.length > 0;
+    var readingPct = null;
+    if (hasReadingContext) {
+      readingPct = goal > 0 ? clamp((minutesToday / goal) * 100, 0, 100) : (minutesToday > 0 ? 100 : 0);
+    }
+
+    var monthKey = todayKey.slice(0,7);
+    var spentToday = state.expenses.filter(function(e){ return e.date === todayKey; }).reduce(function(a,e){ return a + (Number(e.amount) || 0); }, 0);
+    var spentMonth = state.expenses.filter(function(e){ return e.date && e.date.slice(0,7) === monthKey; }).reduce(function(a,e){ return a + (Number(e.amount) || 0); }, 0);
+
+    var parts = [salatPct];
+    if (todoPct !== null) parts.push(todoPct);
+    if (readingPct !== null) parts.push(readingPct);
+    var overall = Math.round(parts.reduce(function(a,b){ return a+b; }, 0) / parts.length);
+
+    return {
+      salatCount: salatCount, salatPct: salatPct,
+      todoDone: todoDone, todoTotal: todoTotal, todoPct: todoPct,
+      minutesToday: minutesToday, goal: goal, readingPct: readingPct,
+      spentToday: spentToday, spentMonth: spentMonth,
+      overall: overall
+    };
+  }
+
+  /* ---------------- render: header ---------------- */
+  function renderHeader(){
+    var d = new Date();
+    var opts = { weekday:"short", day:"numeric", month:"short", year:"numeric" };
+    try {
+      $("#dateGreg").textContent = d.toLocaleDateString(undefined, opts);
+    } catch(e){
+      $("#dateGreg").textContent = formatYMD(d);
+    }
+    var h = gregorianToHijri(d);
+    $("#dateHijri").textContent = h.day + " " + HIJRI_MONTHS[h.month-1] + " " + h.year + " AH";
+  }
+
+  /* ---------------- render: day arc ---------------- */
+  function renderDayArc(){
+    var s = getTodaySalat();
+    var wrap = $("#arcNodes");
+    wrap.innerHTML = "";
+    var cache = state.prayerCache && state.prayerCache.date === todayStr() ? state.prayerCache.times : null;
+    PRAYER_KEYS.forEach(function(key){
+      var btn = document.createElement("button");
+      btn.className = "arc-node" + (s[key] ? " done" : "");
+      btn.setAttribute("data-key", key);
+      btn.innerHTML =
+        '<span class="arc-dot">' + (s[key] ? "✓" : "") + '</span>' +
+        '<span class="arc-label">' + PRAYER_LABELS[key] + '</span>' +
+        '<span class="arc-time">' + (cache && cache[key] ? cache[key] : "") + '</span>';
+      btn.addEventListener("click", function(){
+        toggleSalat(key);
+      });
+      wrap.appendChild(btn);
+    });
+    var count = PRAYER_KEYS.filter(function(k){ return s[k]; }).length;
+    $("#arcFraction").textContent = count + "/5";
+  }
+
+  function toggleSalat(key){
+    var s = getTodaySalat();
+    s[key] = !s[key];
+    saveState();
+    renderAll();
+  }
+
+  /* ---------------- render: overview ---------------- */
+  function renderOverview(){
+    var st = computeStats();
+    var ring = $("#overviewRing");
+    ring.style.background = "conic-gradient(var(--teal) " + st.overall + "%, var(--line) 0)";
+    $("#overviewPct").textContent = st.overall + "%";
+
+    var mood;
+    if (st.overall >= 80) mood = "Excellent day — keep it up.";
+    else if (st.overall >= 50) mood = "Good progress so far.";
+    else mood = "Plenty of day left — small steps count.";
+    $("#moodLine").textContent = mood;
+
+    $("#statSalat").textContent = st.salatCount + "/5";
+    $("#statTasks").textContent = st.todoTotal > 0 ? (st.todoDone + "/" + st.todoTotal) : "No tasks yet";
+    $("#statReading").textContent = st.goal > 0 ? (st.minutesToday + "/" + st.goal + " min") : (st.minutesToday + " min");
+    $("#statSpent").textContent = state.settings.currency + st.spentToday.toFixed(0);
+  }
+
+  /* ---------------- render: expenses ---------------- */
+  function renderExpenses(){
+    var st = computeStats();
+    var cur = state.settings.currency;
+    $("#expMonthSpent").textContent = cur + st.spentMonth.toFixed(2);
+    $("#expTodaySpent").textContent = cur + st.spentToday.toFixed(2);
+
+    var budgetWrap = $("#budgetWrap");
+    var budget = Number(state.settings.budgetMonthly) || 0;
+    if (budget > 0) {
+      budgetWrap.hidden = false;
+      var pct = clamp((st.spentMonth / budget) * 100, 0, 999);
+      var fill = $("#budgetBarFill");
+      fill.style.width = Math.min(pct, 100) + "%";
+      fill.className = "bar-fill" + (pct > 100 ? " over" : pct >= 80 ? " warn" : "");
+      $("#budgetText").textContent = cur + st.spentMonth.toFixed(0) + " of " + cur + budget.toFixed(0) + " used this month (" + Math.round(pct) + "%)";
+    } else {
+      budgetWrap.hidden = true;
+    }
+
+    var list = $("#expenseList");
+    var items = state.expenses.slice().sort(function(a,b){
+      if (a.date !== b.date) return a.date < b.date ? 1 : -1;
+      return (b.created || 0) - (a.created || 0);
+    });
+    if (items.length === 0) {
+      list.innerHTML = '<p class="empty-state">No expenses logged yet. Add your first one above to start tracking.</p>';
+      return;
+    }
+    list.innerHTML = items.map(function(e){
+      var title = e.note ? e.note : e.category;
+      return '<div class="list-row">' +
+        '<div class="row-main">' +
+          '<div class="row-title">' + escapeHtml(title) + '</div>' +
+          '<div class="row-meta">' + escapeHtml(e.category) + ' · ' + e.date + '</div>' +
+        '</div>' +
+        '<div class="row-right">' +
+          '<span class="amount">' + cur + Number(e.amount).toFixed(2) + '</span>' +
+          '<button class="x-btn" data-del-expense="' + e.id + '" aria-label="Delete">×</button>' +
+        '</div>' +
+      '</div>';
+    }).join("");
+  }
+
+  function escapeHtml(str){
+    var div = document.createElement("div");
+    div.textContent = str == null ? "" : String(str);
+    return div.innerHTML;
+  }
+
+  /* ---------------- render: salat tab ---------------- */
+  function renderSalatTab(){
+    var todayKey = todayStr();
+    var now = new Date();
+    var monthStart = new Date(now.getFullYear(), now.getMonth(), 1);
+    var daysElapsed = now.getDate();
+    var fullDays = 0;
+    for (var i = 0; i < daysElapsed; i++) {
+      var d = new Date(now.getFullYear(), now.getMonth(), 1 + i);
+      if (isFullDay(state.salat[formatYMD(d)])) fullDays++;
+    }
+    var monthPct = daysElapsed > 0 ? Math.round((fullDays / daysElapsed) * 100) : 0;
+    $("#salatMonthText").textContent = fullDays + " of " + daysElapsed + " days complete so far (" + monthPct + "%).";
+
+    $("#streakCurrent").textContent = computeStreak();
+    $("#streakBest").textContent = computeBestStreak();
+
+    var heat = $("#heatmap");
+    var cells = [];
+    for (var i2 = 13; i2 >= 0; i2--) {
+      var dd = new Date();
+      dd.setDate(dd.getDate() - i2);
+      var key = formatYMD(dd);
+      var rec = state.salat[key];
+      var count = rec ? PRAYER_KEYS.filter(function(k){ return rec[k]; }).length : 0;
+      var op = count === 0 ? 0.12 : (0.16 + count * 0.168);
+      cells.push('<div class="heat-cell" style="opacity:' + op.toFixed(2) + '" title="' + key + ': ' + count + '/5"></div>');
+    }
+    heat.innerHTML = cells.join("");
+  }
+
+  /* ---------------- render: tasks ---------------- */
+  function renderTodos(){
+    var total = state.todos.length;
+    var done = state.todos.filter(function(t){ return t.done; }).length;
+    $("#todoProgressText").textContent = total > 0 ? (done + " of " + total + " tasks done") : "Nothing on your list yet.";
+    var fill = $("#todoBarFill");
+    fill.style.width = total > 0 ? Math.round((done/total)*100) + "%" : "0%";
+
+    var list = $("#todoList");
+    if (total === 0) {
+      list.innerHTML = '<p class="empty-state">Nothing on your list. Add a task above to get started.</p>';
+      $("#clearCompletedBtn").hidden = true;
+      return;
+    }
+    var items = state.todos.slice().sort(function(a,b){
+      if (a.done !== b.done) return a.done ? 1 : -1;
+      return (a.created || 0) - (b.created || 0);
+    });
+    list.innerHTML = items.map(function(t){
+      return '<div class="list-row">' +
+        '<div class="row-main" style="display:flex; align-items:center; gap:10px;">' +
+          '<input type="checkbox" class="checkbox" data-toggle-todo="' + t.id + '" ' + (t.done ? "checked" : "") + '>' +
+          '<span class="row-title ' + (t.done ? "done-text" : "") + '">' + escapeHtml(t.text) + '</span>' +
+        '</div>' +
+        '<button class="x-btn" data-del-todo="' + t.id + '" aria-label="Delete">×</button>' +
+      '</div>';
+    }).join("");
+    $("#clearCompletedBtn").hidden = done === 0;
+  }
+
+  /* ---------------- render: reading ---------------- */
+  function renderReading(){
+    var st = computeStats();
+    var goal = state.settings.readingGoalMinutes || 0;
+    $("#readingGoalText").textContent = goal > 0
+      ? (st.minutesToday + " of " + goal + " minutes today")
+      : (st.minutesToday + " minutes today");
+    var fill = $("#readingBarFill");
+    fill.style.width = goal > 0 ? clamp((st.minutesToday/goal)*100, 0, 100) + "%" : (st.minutesToday > 0 ? "100%" : "0%");
+
+    var sel = $("#sessionBook");
+    var current = sel.value;
+    sel.innerHTML = '<option value="">— General reading —</option>' +
+      state.reading.books.map(function(b){ return '<option value="' + b.id + '">' + escapeHtml(b.title) + '</option>'; }).join("");
+    sel.value = current;
+
+    var list = $("#bookList");
+    if (state.reading.books.length === 0) {
+      list.innerHTML = '<p class="empty-state">No books yet — add one above to start tracking your reading.</p>';
+      return;
+    }
+    list.innerHTML = state.reading.books.map(function(b){
+      var hasTotal = Number(b.totalPages) > 0;
+      var pct = hasTotal ? clamp((b.currentPage / b.totalPages) * 100, 0, 100) : 0;
+      return '<div class="book-row">' +
+        '<div class="book-top">' +
+          '<div>' +
+            '<div class="book-title">' + escapeHtml(b.title) + (b.finished ? ' <span class="finished-tag">Finished</span>' : '') + '</div>' +
+            (b.author ? '<div class="book-author">' + escapeHtml(b.author) + '</div>' : '') +
+          '</div>' +
+          '<button class="x-btn" data-del-book="' + b.id + '" aria-label="Delete">×</button>' +
+        '</div>' +
+        (hasTotal ? '<div class="bar"><div class="bar-fill" style="width:' + pct + '%"></div></div>' : '') +
+        '<div class="book-controls">' +
+          '<span class="book-pct">page</span>' +
+          '<input type="number" min="0" ' + (hasTotal ? 'max="' + b.totalPages + '"' : '') + ' value="' + b.currentPage + '" data-page-book="' + b.id + '">' +
+          (hasTotal ? '<span class="book-pct">of ' + b.totalPages + ' (' + Math.round(pct) + '%)</span>' : '<span class="book-pct">pages read</span>') +
+          '<label style="display:flex; align-items:center; gap:5px; font-size:.78rem; color:var(--ink-soft); margin-left:auto;">' +
+            '<input type="checkbox" class="checkbox" data-finish-book="' + b.id + '" ' + (b.finished ? "checked" : "") + '> finished' +
+          '</label>' +
+        '</div>' +
+      '</div>';
+    }).join("");
+  }
+
+  /* ---------------- tab switching ---------------- */
+  function setActiveTab(tab){
+    state.ui.activeTab = tab;
+    saveState();
+    $all(".tab-btn").forEach(function(b){ b.classList.toggle("active", b.getAttribute("data-tab") === tab); });
+    $all(".panel").forEach(function(p){ p.classList.toggle("active", p.getAttribute("data-panel") === tab); });
+  }
+
+  /* ---------------- prayer times fetch ---------------- */
+  function applyPrayerTimes(times){
+    state.prayerCache = { date: todayStr(), times: times };
+    saveState();
+    renderDayArc();
+  }
+
+  function maybeFetchPrayerTimes(force){
+    var todayKey = todayStr();
+    if (!force && state.prayerCache && state.prayerCache.date === todayKey) return;
+    if (!state.settings.useLocation) return;
+    if (!("geolocation" in navigator)) return;
+
+    new Promise(function(resolve, reject){
+      var timer = setTimeout(function(){ reject(new Error("timeout")); }, 8000);
+      navigator.geolocation.getCurrentPosition(function(pos){
+        clearTimeout(timer); resolve(pos);
+      }, function(err){
+        clearTimeout(timer); reject(err);
+      }, { timeout: 8000 });
+    }).then(function(pos){
+      var lat = pos.coords.latitude, lon = pos.coords.longitude;
+      var ts = Math.floor(Date.now() / 1000);
+      var url = "https://api.aladhan.com/v1/timings/" + ts + "?latitude=" + lat + "&longitude=" + lon + "&method=" + state.settings.prayerMethod;
+      return fetch(url).then(function(res){
+        if (!res.ok) throw new Error("bad response");
+        return res.json();
+      });
+    }).then(function(data){
+      var t = data.data.timings;
+      function clean(s){ return (s || "").split(" ")[0]; }
+      applyPrayerTimes({
+        fajr: clean(t.Fajr), dhuhr: clean(t.Dhuhr), asr: clean(t.Asr),
+        maghrib: clean(t.Maghrib), isha: clean(t.Isha)
+      });
+    }).catch(function(err){
+      console.warn("Prayer time lookup skipped:", err && err.message);
+    });
+  }
+
+  /* ---------------- settings modal ---------------- */
+  function openSettings(){
+    $("#prefCurrency").value = state.settings.currency;
+    $("#prefBudget").value = state.settings.budgetMonthly;
+    $("#prefGoal").value = state.settings.readingGoalMinutes;
+    $("#prefMethod").value = state.settings.prayerMethod;
+    $("#prefLocation").checked = !!state.settings.useLocation;
+    $("#settingsModal").classList.add("open");
+  }
+  function closeSettings(){ $("#settingsModal").classList.remove("open"); }
+
+  function saveSettings(){
+    var wasLocationOn = !!state.settings.useLocation;
+    state.settings.currency = $("#prefCurrency").value.trim() || "$";
+    state.settings.budgetMonthly = Number($("#prefBudget").value) || 0;
+    state.settings.readingGoalMinutes = Number($("#prefGoal").value) || 0;
+    state.settings.prayerMethod = $("#prefMethod").value;
+    state.settings.useLocation = $("#prefLocation").checked;
+    saveState();
+    closeSettings();
+    renderAll();
+    showToast("Settings saved");
+    if (state.settings.useLocation && (!wasLocationOn || true)) {
+      maybeFetchPrayerTimes(true);
+    }
+  }
+
+  function exportBackup(){
+    try {
+      var blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
+      var url = URL.createObjectURL(blob);
+      var a = document.createElement("a");
+      a.href = url;
+      a.download = "myday-backup-" + todayStr() + ".json";
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(function(){ URL.revokeObjectURL(url); }, 1000);
+      showToast("Backup downloaded");
+    } catch(e){
+      showToast("Couldn't create the backup file");
+    }
+  }
+
+  function importBackup(file){
+    var reader = new FileReader();
+    reader.onload = function(){
+      try {
+        var parsed = JSON.parse(reader.result);
+        if (!parsed || typeof parsed !== "object") throw new Error("invalid");
+        var ok = window.confirm("This will replace all current data on this device with the contents of the backup file. Continue?");
+        if (!ok) return;
+        state = mergeDefaults(parsed);
+        saveState();
+        applyTheme();
+        renderAll();
+        closeSettings();
+        showToast("Backup imported");
+      } catch(e){
+        showToast("That file doesn't look like a valid backup. Nothing was changed.");
+      }
+    };
+    reader.onerror = function(){ showToast("Couldn't read that file."); };
+    reader.readAsText(file);
+  }
+
+  function resetAll(){
+    var ok = window.confirm("This will permanently delete all your expenses, prayers, tasks, and books from this device. This can't be undone. Continue?");
+    if (!ok) return;
+    var keepUi = state.ui;
+    state = defaultState();
+    state.ui = keepUi;
+    saveState();
+    applyTheme();
+    renderAll();
+    closeSettings();
+    showToast("All data reset");
+  }
+
+  /* ---------------- theme ---------------- */
+  function applyTheme(){
+    document.body.setAttribute("data-theme", state.theme);
+  }
+  function toggleTheme(){
+    state.theme = state.theme === "dark" ? "light" : "dark";
+    applyTheme();
+    saveState();
+  }
+
+  /* ---------------- master render ---------------- */
+  function renderAll(){
+    renderHeader();
+    renderDayArc();
+    renderOverview();
+    renderExpenses();
+    renderSalatTab();
+    renderTodos();
+    renderReading();
+  }
+
+  /* ---------------- events ---------------- */
+  function wireEvents(){
+    $("#themeToggleBtn").addEventListener("click", toggleTheme);
+    $("#settingsBtn").addEventListener("click", openSettings);
+    $("#closeSettingsBtn").addEventListener("click", closeSettings);
+    $("#settingsModal").addEventListener("click", function(e){ if (e.target.id === "settingsModal") closeSettings(); });
+    $("#saveSettingsBtn").addEventListener("click", saveSettings);
+    $("#exportBtn").addEventListener("click", exportBackup);
+    $("#importFile").addEventListener("change", function(e){
+      if (e.target.files && e.target.files[0]) importBackup(e.target.files[0]);
+      e.target.value = "";
+    });
+    $("#resetBtn").addEventListener("click", resetAll);
+    $("#dismissBanner").addEventListener("click", function(){ $("#storageBanner").hidden = true; });
+    $("#refreshTimesBtn").addEventListener("click", function(){
+      if (!state.settings.useLocation) {
+        showToast("Turn on prayer times in Settings first");
+        return;
+      }
+      showToast("Looking up today's times…");
+      maybeFetchPrayerTimes(true);
+    });
+
+    $all(".tab-btn").forEach(function(b){
+      b.addEventListener("click", function(){ setActiveTab(b.getAttribute("data-tab")); });
+    });
+
+    $("#expenseForm").addEventListener("submit", function(e){
+      e.preventDefault();
+      var amount = Number($("#expAmount").value);
+      if (!amount || amount <= 0) return;
+      state.expenses.push({
+        id: uid(), amount: amount, category: $("#expCategory").value,
+        note: $("#expNote").value.trim(), date: $("#expDate").value || todayStr(),
+        created: Date.now()
+      });
+      saveState();
+      $("#expenseForm").reset();
+      $("#expDate").value = todayStr();
+      renderAll();
+      showToast("Expense added");
+    });
+
+    $("#expenseList").addEventListener("click", function(e){
+      var id = e.target.getAttribute("data-del-expense");
+      if (!id) return;
+      state.expenses = state.expenses.filter(function(x){ return x.id !== id; });
+      saveState();
+      renderAll();
+    });
+
+    $("#todoForm").addEventListener("submit", function(e){
+      e.preventDefault();
+      var text = $("#todoInput").value.trim();
+      if (!text) return;
+      state.todos.push({ id: uid(), text: text, done: false, created: Date.now() });
+      saveState();
+      $("#todoForm").reset();
+      renderAll();
+    });
+
+    $("#todoList").addEventListener("click", function(e){
+      var toggleId = e.target.getAttribute("data-toggle-todo");
+      var delId = e.target.getAttribute("data-del-todo");
+      if (toggleId) {
+        var t = state.todos.find(function(x){ return x.id === toggleId; });
+        if (t) t.done = !t.done;
+        saveState();
+        renderAll();
+      } else if (delId) {
+        state.todos = state.todos.filter(function(x){ return x.id !== delId; });
+        saveState();
+        renderAll();
+      }
+    });
+
+    $("#clearCompletedBtn").addEventListener("click", function(){
+      state.todos = state.todos.filter(function(t){ return !t.done; });
+      saveState();
+      renderAll();
+    });
+
+    $("#bookForm").addEventListener("submit", function(e){
+      e.preventDefault();
+      var title = $("#bookTitle").value.trim();
+      if (!title) return;
+      state.reading.books.push({
+        id: uid(), title: title, author: $("#bookAuthor").value.trim(),
+        totalPages: Number($("#bookPages").value) || 0, currentPage: 0, finished: false, created: Date.now()
+      });
+      saveState();
+      $("#bookForm").reset();
+      renderAll();
+      showToast("Book added");
+    });
+
+    $("#sessionForm").addEventListener("submit", function(e){
+      e.preventDefault();
+      var minutes = Number($("#sessionMinutes").value);
+      if (!minutes || minutes <= 0) return;
+      var pages = Number($("#sessionPages").value) || 0;
+      var bookId = $("#sessionBook").value;
+      state.reading.sessions.push({ id: uid(), bookId: bookId, date: todayStr(), minutes: minutes, pages: pages });
+      if (bookId && pages > 0) {
+        var b = state.reading.books.find(function(x){ return x.id === bookId; });
+        if (b) {
+          b.currentPage = b.totalPages > 0 ? clamp(b.currentPage + pages, 0, b.totalPages) : (b.currentPage + pages);
+        }
+      }
+      saveState();
+      $("#sessionForm").reset();
+      renderAll();
+      showToast("Session logged");
+    });
+
+    $("#bookList").addEventListener("click", function(e){
+      var delId = e.target.getAttribute("data-del-book");
+      var finishId = e.target.getAttribute("data-finish-book");
+      if (delId) {
+        state.reading.books = state.reading.books.filter(function(x){ return x.id !== delId; });
+        saveState();
+        renderAll();
+      } else if (finishId) {
+        var b = state.reading.books.find(function(x){ return x.id === finishId; });
+        if (b) {
+          b.finished = e.target.checked;
+          if (b.finished && b.totalPages > 0) b.currentPage = b.totalPages;
+        }
+        saveState();
+        renderAll();
+      }
+    });
+
+    $("#bookList").addEventListener("change", function(e){
+      var bookId = e.target.getAttribute("data-page-book");
+      if (!bookId) return;
+      var b = state.reading.books.find(function(x){ return x.id === bookId; });
+      if (!b) return;
+      var val = Number(e.target.value) || 0;
+      b.currentPage = b.totalPages > 0 ? clamp(val, 0, b.totalPages) : Math.max(0, val);
+      saveState();
+      renderAll();
+    });
+  }
+
+  /* ---------------- init ---------------- */
+  function init(){
+    state = loadState();
+    if (!storageAvailable) revealStorageBanner();
+    applyTheme();
+    $("#expDate").value = todayStr();
+    wireEvents();
+    setActiveTab(state.ui.activeTab || "overview");
+    renderAll();
+    maybeFetchPrayerTimes(false);
+  }
+
+  document.addEventListener("DOMContentLoaded", init);
+})();
+</script>
+</body>
+</html>
